@@ -130,6 +130,50 @@ namespace bbaToolS5
             }
         }
 
+        internal class ViewArchive : Operation
+        {
+            internal override void Run(BbaArchive a, ref RunParams p)
+            {
+                foreach (var e in a)
+                {
+                    Console.WriteLine($"{e.InternalPath} {(e.ShouldCompess ? "compressed" : "raw")} {e.GetBytes().Length} bytes");
+                }
+            }
+        }
+
+        internal class LoadGame : Operation
+        {
+            internal required string GameDir;
+            internal required int Extra;
+            
+            internal override void Run(BbaArchive a, ref RunParams p)
+            {
+                var path = Path.GetFullPath(GameDir);
+                var extra = $"extra{Extra}";
+                Read(Path.Combine(path, "base", "data.bba"));
+                Read(Path.Combine(path, "base", "text.bba"));
+                Read(Path.Combine(path, "base", "lang.bba"));
+                if (Extra <= 0)
+                {
+                    Read(Path.Combine(path, "base", "patch.bba"));
+                }
+                else
+                {
+                    Read(Path.Combine(path, extra, "bba", "data.bba"));
+                    Read(Path.Combine(path, extra, "bba", "lang.bba"));
+                    Read(Path.Combine(path, extra, "bba", "data.bba"));
+                    Read(Path.Combine(path, extra, "bba", "patche2.bba"));
+                    Read(Path.Combine(path, extra, "bba", "patchex.bba"));
+                }
+
+                void Read(string p)
+                {
+                    if (File.Exists(p))
+                        a.ReadBba(p, null, ProgressReport);
+                }
+            }
+        }
+
         internal struct RunParams
         {
             internal bool IgnoreHidden;
@@ -191,6 +235,19 @@ namespace bbaToolS5
                 {
                     string[] p = f.Remove(0, 16).Split(':');
                     ops.Add(new MakeModPackVersionInfo{OutFile = p[1], ModName = p[0]});
+                }
+                else if (f == "-print")
+                {
+                    ops.Add(new ViewArchive());
+                }
+                else if (f.StartsWith("-loadGame:"))
+                {
+                    string[] p = f.Remove(0, 10).Split(':');
+                    ops.Add(new LoadGame()
+                    {
+                        GameDir = p[1],
+                        Extra = int.Parse(p[0]),
+                    });
                 }
                 else
                     ops.Add(new ReadFrom{ ToRead = f.TrimEnd('\\', '/') });
