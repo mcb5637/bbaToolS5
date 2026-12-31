@@ -174,6 +174,14 @@ namespace bbaToolS5
             }
         }
 
+        internal class AutoLinkTextures : Operation
+        {
+            internal override void Run(BbaArchive a, ref RunParams p)
+            {
+                a.AutoLinkTextures();
+            }
+        }
+
         internal struct RunParams
         {
             internal bool IgnoreHidden;
@@ -248,6 +256,10 @@ namespace bbaToolS5
                         GameDir = p[1],
                         Extra = int.Parse(p[0]),
                     });
+                }
+                else if (f == "-autoLinkTextures")
+                {
+                    ops.Add(new AutoLinkTextures());
                 }
                 else
                     ops.Add(new ReadFrom{ ToRead = f.TrimEnd('\\', '/') });

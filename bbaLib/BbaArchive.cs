@@ -463,6 +463,24 @@ namespace bbaLib
             MapInfo = i;
             return true;
         }
+
+        public const string TexturesMain = "graphics\\textures\\";
+        public const string TexturesLow = "graphics\\textureslow\\";
+        public const string TexturesMed = "graphics\\texturesmed\\";
+        public void AutoLinkTextures()
+        {
+            List<BbaFile> tex = [.. Contents.Where((e) => e.InternalPath.StartsWith(TexturesMain))];
+            foreach (var f in tex)
+            {
+                var n = f.InternalPath.Remove(0, TexturesMain.Length);
+                var l = TexturesLow + n;
+                if (GetFileByName(l) == null)
+                    AddFileLink(l, f);
+                var m = TexturesMed + n;
+                if (GetFileByName(m) == null)
+                    AddFileLink(m, f);
+            }
+        }
     }
     internal class FileLink
     {
